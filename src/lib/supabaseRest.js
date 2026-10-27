@@ -1,11 +1,11 @@
-const supabaseUrl = import.meta.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
-const publishableKey = import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+const supabaseUrl = (import.meta.env.NEXT_PUBLIC_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL)?.trim().replace(/\/+$/, "");
+const publishableKey = (import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)?.trim();
 const cooldownKey = "igc-application-cooldown";
 const browserCooldownMs = 60_000;
 
-function getSupabaseConfig() {
+export function getSupabaseConfig() {
   if (!supabaseUrl || !publishableKey) {
-    throw new Error("Applications are temporarily unavailable. The database connection is not configured.");
+    throw new Error("Supabase is not configured. Missing database URL or public key.");
   }
 
   let url;
@@ -22,6 +22,15 @@ function getSupabaseConfig() {
   return { url: url.toString().replace(/\/$/, ""), key: publishableKey };
 }
 
+export function isSupabaseConfigured() {
+  try {
+    getSupabaseConfig();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function getFriendlyError(status, payload) {
   if (status === 429 || payload?.code === "RATE_LIMITED") {
     return "Too many applications were sent. Please wait before trying again.";
@@ -35,6 +44,9 @@ function getFriendlyError(status, payload) {
   return "The application service is temporarily unavailable. Please try again later.";
 }
 
+/**
+ * Public submission of a club application through the secured RPC.
+ */
 export async function submitClubApplication(values) {
   const { url, key } = getSupabaseConfig();
   try {
@@ -79,4 +91,95 @@ export async function submitClubApplication(values) {
   } catch {
     // Storage can be unavailable in private browsing; server limits still apply.
   }
+}
+
+/**
+ * Universal REST fetch for Supabase PostgREST endpoints.
+ */
+export async function supabaseRestFetch(path, options = {}) {
+  const { url, key } = getSupabaseConfig();
+  const { token = null, ...fetchOptions } = options;
+  const headers = {
+    apikey: key,
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(fetchOptions.headers || {}),
+  };
+
+  const response = await fetch(`${url}/rest/v1${path.startsWith("/") ? path : `/${path}`}`, {
+    ...fetchOptions,
+    headers,
+    signal: fetchOptions.signal || AbortSignal.timeout(15_000),
+  });
+
+  if (!response.ok) {
+    const errorPayload = await response.json().catch(() => null);
+    const message = errorPayload?.message || errorPayload?.error_description || `Supabase REST error: ${response.status}`;
+    const err = new Error(message);
+    err.status = response.status;
+    err.payload = errorPayload;
+    throw err;
+  }
+
+  if (response.status === 204) return null;
+  return response.json();
+}
+
+/**
+ * Supabase GoTrue Auth REST fetch.
+ */
+export async function supabaseAuthFetch(path, options = {}) {
+  const { url, key } = getSupabaseConfig();
+  const { token = null, ...fetchOptions } = options;
+  const headers = {
+    apikey: key,
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(fetchOptions.headers || {}),
+  };
+
+  const response = await fetch(`${url}/auth/v1${path.startsWith("/") ? path : `/${path}`}`, {
+    ...fetchOptions,
+    headers,
+    signal: fetchOptions.signal || AbortSignal.timeout(15_000),
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message = payload?.msg || payload?.error_description || payload?.message || `Auth error: ${response.status}`;
+    const err = new Error(message);
+    err.status = response.status;
+    err.payload = payload;
+    throw err;
+  }
+
+  return payload;
+}
+
+/**
+ * Supabase Storage REST upload helper.
+ */
+export async function supabaseStorageUpload(bucket, filePath, file, token) {
+  const { url, key } = getSupabaseConfig();
+  const cleanPath = filePath.replace(/^\/+/, "");
+  const endpoint = `${url}/storage/v1/object/${bucket}/${cleanPath}`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${token}`,
+      "x-upsert": "true",
+      "Content-Type": file.type || "application/octet-stream",
+    },
+    body: file,
+  });
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new Error(payload?.message || payload?.error || `Upload failed with status ${response.status}`);
+  }
+
+  // Return public URL
+  return `${url}/storage/v1/object/public/${bucket}/${cleanPath}`;
 }

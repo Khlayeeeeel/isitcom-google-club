@@ -1910,6 +1910,17 @@ button {
   z-index: 1;
 }
 
+.event-visual.has-image::before,
+.event-visual.has-image::after {
+  display: none
+}
+
+.event-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
 .event-body {
   padding: 22px 6px 8px;
 }

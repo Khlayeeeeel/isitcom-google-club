@@ -64,7 +64,8 @@ body.loading {
 }
 
 body.menu-open,
-body.lightbox-open {
+body.lightbox-open,
+body.certif-open {
   overflow: hidden;
 }
 
@@ -2574,9 +2575,9 @@ button {
     display: block
   }
 
-  body,
-  a,
-  button {
+  html.has-custom-cursor body,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button {
     cursor: none
   }
 }
@@ -3210,4 +3211,155 @@ button {
   .department {
     width: 100%
   }
+}
+
+/* Workshop certif registration */
+.certif-section {
+  padding: clamp(64px, 8vw, 120px) 0;
+}
+
+.certif-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: clamp(20px, 4vw, 40px);
+  padding: clamp(26px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.certif-title {
+  margin: 10px 0 14px;
+  font: 800 clamp(1.7rem, 3.6vw, 3rem)/.95 var(--display);
+  letter-spacing: -.05em;
+}
+
+.certif-copy {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--muted);
+}
+
+.certif-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(14, 15, 18, .55);
+  backdrop-filter: blur(6px);
+}
+
+.certif-modal {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  padding: clamp(24px, 5vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.certif-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.certif-form {
+  display: grid;
+  gap: 16px;
+}
+
+.certif-form h3,
+.certif-done h3 {
+  margin: 0;
+  font: 700 var(--step-1)/1.05 var(--display);
+  letter-spacing: -.03em;
+}
+
+.certif-hint {
+  margin: 0;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.certif-form .field label {
+  color: var(--muted);
+}
+
+.certif-form .field input {
+  color: var(--ink);
+  border-bottom-color: var(--line);
+}
+
+.certif-submit {
+  justify-self: start;
+}
+
+.certif-submit:disabled {
+  cursor: wait;
+  opacity: .64;
+}
+
+.certif-done {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+}
+
+.certif-done p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.certif-done .success-check {
+  width: 76px;
+  height: 76px;
+  font-size: 2rem;
+  color: #0e0f12;
+}
+
+.certif-locked {
+  display: grid;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.certif-lock-badge {
+  justify-self: start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(234, 67, 53, .12);
+  color: #b3261e;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+[data-theme="dark"] .certif-lock-badge {
+  color: #ffb4ab;
+}
+
+.certif-locked p {
+  margin: 0;
+  font-size: .9rem;
+  color: var(--muted);
 }

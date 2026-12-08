@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { About, Departments, Events, Footer, Gallery, Hero, MarqueeBand } from "./components/Sections";
 import JoinForm from "./components/JoinForm";
+import CertifSection from "./components/CertifSection";
 import { Cursor, Header, Loader, ScrollNav } from "./components/Layout";
 import TeamSection from "./components/TeamSection";
 import { useSiteMotion } from "./useSiteMotion";
@@ -61,6 +62,7 @@ function PublicSite({ dark, setDark }) {
         <TeamSection team={publicData.team} />
         <Events events={publicData.events} />
         <Gallery gallery={publicData.gallery} />
+        <CertifSection settings={publicData.settings} />
         <JoinForm settings={publicData.settings} />
       </main>
       <Footer settings={publicData.settings} />

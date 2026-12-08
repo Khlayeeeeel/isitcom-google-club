@@ -205,13 +205,19 @@ export async function getSiteSettings() {
 }
 
 export async function updateSiteSettings(updates) {
-  const result = await authFetch("/site_settings?id=eq.current", {
-    method: "PATCH",
-    headers: { Prefer: "return=representation" },
-    body: JSON.stringify({ ...updates, updated_at: new Date().toISOString() }),
+  // Upsert on id: updates the row, and creates it if it does not exist yet.
+  const result = await authFetch("/site_settings?on_conflict=id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+    body: JSON.stringify({ ...updates, id: "current", updated_at: new Date().toISOString() }),
   });
+
+  if (!Array.isArray(result) || result.length === 0) {
+    throw new Error("The settings were not saved. Check your admin role and try again.");
+  }
+
   await logAdminAction("update_site_settings", "site_settings", "current", updates);
-  return result?.[0];
+  return result[0];
 }
 
 // --- Audit & Security ---

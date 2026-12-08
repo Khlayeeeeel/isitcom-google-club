@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 
 const navItems = [
-  ["About", "#about"], ["Departments", "#departments"], ["Team", "#team"], ["Events", "#events"],
+  ["About", "#about"], ["Departments", "#departments"], ["Team", "#team"], ["Events", "#events"], ["Certif", "#certif"],
 ];
 
 export function Loader({ onComplete }) {
@@ -107,10 +107,16 @@ export function Header({ dark, onThemeToggle, menuOpen, setMenuOpen }) {
 }
 
 export function ScrollNav({ active }) {
-  const items = [["Start", "home"], ["Story", "about"], ["Acts", "departments"], ["People", "team"], ["Events", "events"], ["Join", "join"]];
+  const items = [["Start", "home"], ["Story", "about"], ["Acts", "departments"], ["People", "team"], ["Events", "events"], ["Certif", "certif"], ["Join", "join"]];
   return <aside className="scroll-nav" aria-label="Page sections"><div className="scroll-track"><div className="scroll-fill" /></div>{items.map(([label, id]) => <a href={`#${id}`} className={active === id ? "active" : ""} key={id}>{label}</a>)}</aside>;
 }
 
 export function Cursor() {
+  // The class lets CSS hide the real pointer only where this custom cursor is drawn.
+  useEffect(() => {
+    document.documentElement.classList.add("has-custom-cursor");
+    return () => document.documentElement.classList.remove("has-custom-cursor");
+  }, []);
+
   return <><div className="cursor-dot" /><div className="cursor-ring" data-label="" /></>;
 }

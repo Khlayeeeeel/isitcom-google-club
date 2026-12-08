@@ -7,6 +7,8 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState({
     applications_open: true,
     applications_closed_message: "",
+    certif_registration_open: true,
+    certif_closed_message: "",
     contact_email: "",
     instagram_url: "",
     linkedin_url: "",
@@ -29,6 +31,8 @@ export default function SettingsPage() {
         setSettings({
           applications_open: Boolean(settingsData.applications_open),
           applications_closed_message: settingsData.applications_closed_message || "",
+          certif_registration_open: settingsData.certif_registration_open !== false,
+          certif_closed_message: settingsData.certif_closed_message || "",
           contact_email: settingsData.contact_email || "",
           instagram_url: settingsData.instagram_url || "",
           linkedin_url: settingsData.linkedin_url || "",
@@ -137,6 +141,80 @@ export default function SettingsPage() {
               />
             </div>
           )}
+
+          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "16px" }}>
+            <button className="admin-btn admin-btn-primary" type="submit" disabled={saving}>
+              {saving ? "Enregistrement…" : "Enregistrer"}
+            </button>
+          </div>
+        </div>
+
+        {/* Certif Registration Lock */}
+        <div className="admin-card">
+          <div className="admin-card-title">
+            <span>Inscriptions aux Certificats d'Atelier</span>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
+            <div>
+              <strong>Ouverture des inscriptions certif</strong>
+              <div style={{ fontSize: "0.85rem", color: "var(--muted)", marginTop: "2px" }}>
+                Seul un administrateur peut verrouiller ou déverrouiller ce formulaire. La base de données refuse aussi les inscriptions quand le verrou est fermé.
+              </div>
+            </div>
+            <label style={{ position: "relative", display: "inline-block", width: "50px", height: "26px", cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={settings.certif_registration_open}
+                onChange={e => setSettings({ ...settings, certif_registration_open: e.target.checked })}
+                style={{ opacity: 0, width: 0, height: 0 }}
+              />
+              <span
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  backgroundColor: settings.certif_registration_open ? "var(--green)" : "var(--line)",
+                  borderRadius: "26px",
+                  transition: "background-color 0.2s",
+                }}
+              >
+                <span
+                  style={{
+                    position: "absolute",
+                    left: settings.certif_registration_open ? "26px" : "3px",
+                    top: "3px",
+                    width: "20px",
+                    height: "20px",
+                    backgroundColor: "#fff",
+                    borderRadius: "50%",
+                    transition: "left 0.2s",
+                  }}
+                />
+              </span>
+            </label>
+          </div>
+
+          {!settings.certif_registration_open && (
+            <div className="admin-field" style={{ marginTop: "16px" }}>
+              <label className="admin-label">Message affiché quand le verrou est fermé</label>
+              <textarea
+                className="admin-textarea"
+                rows={3}
+                value={settings.certif_closed_message}
+                onChange={e => setSettings({ ...settings, certif_closed_message: e.target.value })}
+                placeholder="Ex : Les inscriptions aux certificats sont momentanément fermées…"
+              />
+            </div>
+          )}
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap", marginTop: "16px" }}>
+            <span style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
+              Le changement prend effet après l'enregistrement.
+            </span>
+            <button className="admin-btn admin-btn-primary" type="submit" disabled={saving}>
+              {saving ? "Enregistrement…" : "Enregistrer"}
+            </button>
+          </div>
         </div>
 
         {/* Contact and Social Links */}
@@ -193,7 +271,7 @@ export default function SettingsPage() {
 
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "12px" }}>
             <button className="admin-btn admin-btn-primary" type="submit" disabled={saving}>
-              {saving ? "Enregistrement…" : "Enregistrer les modifications"}
+              {saving ? "Enregistrement…" : "Enregistrer"}
             </button>
           </div>
         </div>

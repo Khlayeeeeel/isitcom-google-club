@@ -94,6 +94,44 @@ export async function submitClubApplication(values) {
 }
 
 /**
+ * Public registration for a workshop certificate (full name, workshop name, email).
+ * The table is not readable by the browser; only this RPC is public.
+ */
+export async function submitCertifRegistration(values) {
+  const { url, key } = getSupabaseConfig();
+  let response;
+  try {
+    response = await fetch(`${url}/rest/v1/rpc/submit_certif_registration`, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        p_full_name: values.name.trim(),
+        p_workshop_name: values.workshop.trim(),
+        p_email: values.email.trim().toLowerCase(),
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    throw new Error("Could not reach the registration service. Check your connection and try again.");
+  }
+
+  const payload = await response.json().catch(() => null);
+  if (response.ok) return payload;
+
+  if (payload?.code === "23505") {
+    throw new Error("This email is already registered for a certificate.");
+  }
+  // 22023 also carries the "registration is closed" message from the database lock.
+  if (payload?.code === "22023") {
+    throw new Error(payload?.message || "Please check your details and try again.");
+  }
+  throw new Error("The registration service is temporarily unavailable. Please try again later.");
+}
+
+/**
  * Universal REST fetch for Supabase PostgREST endpoints.
  */
 export async function supabaseRestFetch(path, options = {}) {

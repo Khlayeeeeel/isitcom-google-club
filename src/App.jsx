@@ -11,10 +11,6 @@ import { isAdminRoute } from "./admin/path";
 // Lazy load the admin dashboard so GSAP, Lenis, and canvas stay completely isolated from the public site.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
-function checkIsAdminRoute() {
-  return isAdminRoute(window.location.pathname, window.location.hash);
-}
-
 function AdminPreloader() {
   return (
     <div
@@ -72,7 +68,7 @@ function PublicSite({ dark, setDark }) {
 
 export default function App() {
   const [dark, setDark] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(checkIsAdminRoute);
+  const [isAdmin, setIsAdmin] = useState(() => isAdminRoute(window.location.pathname, window.location.hash));
 
   // The old /admin address must not show the dashboard anymore.
   useEffect(() => {
@@ -83,7 +79,7 @@ export default function App() {
 
   useEffect(() => {
     const handleLocationChange = () => {
-      setIsAdmin(checkIsAdminRoute());
+      setIsAdmin(isAdminRoute(window.location.pathname, window.location.hash));
     };
 
     window.addEventListener("hashchange", handleLocationChange);

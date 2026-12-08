@@ -28,9 +28,9 @@ pnpm preview # ou npm run preview
 
 ---
 
-## 🛡️ Espace Administration (`/admin` ou `#/admin`)
+## 🛡️ Espace Administration
 
-Le club dispose d'un **Dashboard d'administration complet** accessible sur `http://localhost:5173/#/admin` (ou `/admin`).
+Le club dispose d'un **Dashboard d'administration complet**. Il n'est pas servi sur `/admin` : il utilise un chemin privé, défini dans `src/admin/path.js` et dans `vercel.json`. Ne publiez pas ce chemin. Demandez-le à un mainteneur. Le chemin privé ne remplace pas la connexion : l'accès aux données est protégé par Supabase Auth et par les règles RLS.
 
 ### Fonctionnalités de l'Admin :
 1. **Authentification sécurisée** : Connexion via Supabase Auth avec vérification du rôle dans `public.admin_users`. Protection anti-brute force intégrée.
@@ -88,7 +88,7 @@ values (
   'Mohamed Khalil Ayadhi'
 );
 ```
-4. Connectez-vous sur `http://localhost:5173/#/admin` !
+4. Connectez-vous sur `http://localhost:5173` + le chemin privé du dashboard.
 
 ---
 

@@ -12,23 +12,15 @@ import ContentPage from "./pages/ContentPage";
 import GalleryPage from "./pages/GalleryPage";
 import SettingsPage from "./pages/SettingsPage";
 import SecurityMonitorPage from "./pages/SecurityMonitorPage";
-
-function parseAdminPage() {
-  const hash = window.location.hash || "";
-  const match = hash.match(/^#\/admin\/?([a-zA-Z0-9_-]*)/);
-  if (match && match[1]) {
-    return match[1];
-  }
-  return "overview";
-}
+import { adminPageHash, parseAdminPage } from "./path";
 
 function AdminRouter({ dark, onThemeToggle }) {
   const { isAuthenticated, loading } = useAuth();
-  const [activePage, setActivePage] = useState(parseAdminPage);
+  const [activePage, setActivePage] = useState(() => parseAdminPage(window.location.hash));
 
   useEffect(() => {
     const onHashChange = () => {
-      setActivePage(parseAdminPage());
+      setActivePage(parseAdminPage(window.location.hash));
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
@@ -36,7 +28,7 @@ function AdminRouter({ dark, onThemeToggle }) {
 
   const handleNavigate = pageId => {
     setActivePage(pageId);
-    window.location.hash = `#/admin/${pageId === "overview" ? "" : pageId}`;
+    window.location.hash = adminPageHash(pageId);
   };
 
   if (loading) {

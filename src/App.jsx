@@ -6,14 +6,13 @@ import { Cursor, Header, Loader, ScrollNav } from "./components/Layout";
 import TeamSection from "./components/TeamSection";
 import { useSiteMotion } from "./useSiteMotion";
 import { usePublicClubData } from "./lib/publicData";
+import { isAdminRoute } from "./admin/path";
 
-// Lazy load the admin dashboard so GSAP, Lenis, and canvas stay completely isolated from /admin
+// Lazy load the admin dashboard so GSAP, Lenis, and canvas stay completely isolated from the public site.
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 function checkIsAdminRoute() {
-  const path = window.location.pathname.toLowerCase();
-  const hash = window.location.hash.toLowerCase();
-  return path.startsWith("/admin") || hash.startsWith("#/admin");
+  return isAdminRoute(window.location.pathname, window.location.hash);
 }
 
 function AdminPreloader() {
@@ -74,6 +73,13 @@ function PublicSite({ dark, setDark }) {
 export default function App() {
   const [dark, setDark] = useState(false);
   const [isAdmin, setIsAdmin] = useState(checkIsAdminRoute);
+
+  // The old /admin address must not show the dashboard anymore.
+  useEffect(() => {
+    if (window.location.pathname.toLowerCase().startsWith("/admin")) {
+      window.location.replace("/");
+    }
+  }, []);
 
   useEffect(() => {
     const handleLocationChange = () => {

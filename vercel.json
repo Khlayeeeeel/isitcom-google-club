@@ -2,7 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/admin/:path*",
+      "source": "/igc.presendesy.techTeam-9c4f7a1e6b2d83/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/igc.presendesy.techTeam-9c4f7a1e6b2d83",
       "destination": "/index.html"
     }
   ],

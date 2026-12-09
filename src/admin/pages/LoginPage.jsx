@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
+import { getMissingSupabaseSettings, getSupabaseConfig } from "../../lib/supabaseRest";
 
 export default function LoginPage() {
   const { login, error } = useAuth();
+  const missingSettings = getMissingSupabaseSettings();
+  const isMisconfigured = missingSettings.length > 0;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -12,9 +15,19 @@ export default function LoginPage() {
 
   const isLocked = Date.now() < lockedUntil;
 
+  // The exact error stays in the console, for debugging.
+  useEffect(() => {
+    if (!isMisconfigured) return;
+    try {
+      getSupabaseConfig();
+    } catch (error) {
+      console.error(error);
+    }
+  }, [isMisconfigured]);
+
   const handleSubmit = async e => {
     e.preventDefault();
-    if (isLocked || loading) return;
+    if (isLocked || loading || isMisconfigured) return;
 
     if (!email.trim() || !password) return;
 
@@ -42,6 +55,28 @@ export default function LoginPage() {
         <p style={{ color: "var(--muted)", fontSize: "0.88rem", margin: "0 0 24px 0" }}>
           Connectez-vous avec vos identifiants du bureau du club.
         </p>
+
+        {isMisconfigured && (
+          <div
+            role="alert"
+            style={{
+              background: "rgba(251, 188, 5, 0.15)",
+              color: "#b07a00",
+              border: "1px solid rgba(251, 188, 5, 0.3)",
+              padding: "10px 14px",
+              borderRadius: "var(--radius-sm)",
+              fontSize: "0.85rem",
+              marginBottom: "16px",
+              textAlign: "left",
+            }}
+          >
+            <strong>Connexion impossible : la configuration Supabase est incomplète.</strong>
+            <p style={{ margin: "6px 0 0" }}>
+              Réglage manquant : <code>{missingSettings.join(", ")}</code>.
+              Ajoutez-le dans Vercel &rarr; Settings &rarr; Environment Variables (Production), puis redéployez le site.
+            </p>
+          </div>
+        )}
 
         {error && (
           <div
@@ -135,7 +170,7 @@ export default function LoginPage() {
             className="admin-btn admin-btn-primary"
             type="submit"
             style={{ width: "100%", marginTop: "12px" }}
-            disabled={loading || isLocked}
+            disabled={loading || isLocked || isMisconfigured}
           >
             {loading ? "Connexion en cours…" : "Se connecter au Dashboard"}
           </button>

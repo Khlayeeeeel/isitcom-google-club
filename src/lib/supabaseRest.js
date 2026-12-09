@@ -3,6 +3,14 @@ const publishableKey = (import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 
 const cooldownKey = "igc-application-cooldown";
 const browserCooldownMs = 60_000;
 
+/** Names of the settings that are empty, so a screen can say what to add. */
+export function getMissingSupabaseSettings() {
+  const missing = [];
+  if (!supabaseUrl) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+  if (!publishableKey) missing.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+  return missing;
+}
+
 export function getSupabaseConfig() {
   if (!supabaseUrl || !publishableKey) {
     throw new Error("Supabase is not configured. Missing database URL or public key.");
